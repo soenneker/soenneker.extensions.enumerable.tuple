@@ -22,22 +22,39 @@ public static class EnumerableTupleExtension
         if (source is null)
             throw new ArgumentNullException(nameof(source));
 
-        var comparer1 = EqualityComparer<TFirst>.Default;
-        var comparer2 = EqualityComparer<TSecond>.Default;
-
-        foreach (var current in source)
+        if (source is Tuple<TFirst, TSecond>[] array)
         {
-            // If your sequences may contain null tuples, keep this guard; otherwise you can remove it.
-            if (current is null)
-                continue;
-
-            if (comparer1.Equals(current.Item1, item1) && comparer2.Equals(current.Item2, item2))
+            foreach (var item in array)
             {
-                return true;
+                if (Matches(item, item1, item2))
+                    return true;
             }
+
+            return false;
+        }
+
+        if (source is List<Tuple<TFirst, TSecond>> list)
+        {
+            foreach (var item in list)
+            {
+                if (Matches(item, item1, item2))
+                    return true;
+            }
+
+            return false;
+        }
+
+        foreach (var item in source)
+        {
+            if (Matches(item, item1, item2))
+                return true;
         }
 
         return false;
+
+        static bool Matches(Tuple<TFirst, TSecond>? item, TFirst first, TSecond second) =>
+            item is not null && EqualityComparer<TFirst>.Default.Equals(item.Item1, first) &&
+            EqualityComparer<TSecond>.Default.Equals(item.Item2, second);
     }
 
     /// <summary>

@@ -44,6 +44,17 @@ public static class EnumerableTupleExtension
             return false;
         }
 
+        if (source is HashSet<Tuple<TFirst, TSecond>> set)
+        {
+            foreach (var item in set)
+            {
+                if (Matches(item, item1, item2))
+                    return true;
+            }
+
+            return false;
+        }
+
         foreach (var item in source)
         {
             if (Matches(item, item1, item2))

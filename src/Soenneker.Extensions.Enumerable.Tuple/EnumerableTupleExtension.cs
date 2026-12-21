@@ -55,13 +55,41 @@ public static class EnumerableTupleExtension
             return false;
         }
 
-        foreach (var item in source)
-        {
-            if (Matches(item, item1, item2))
-                return true;
-        }
+        return ContainsRemaining(source, item1, item2);
 
-        return false;
+        static bool ContainsRemaining(IEnumerable<Tuple<TFirst, TSecond>> source, TFirst item1, TSecond item2)
+        {
+            if (source is Queue<Tuple<TFirst, TSecond>> queue && queue.GetType() == typeof(Queue<Tuple<TFirst, TSecond>>))
+            {
+                foreach (var item in queue)
+                {
+                    if (Matches(item, item1, item2))
+                        return true;
+                }
+
+                return false;
+            }
+
+            if (source is Stack<Tuple<TFirst, TSecond>> stack && stack.GetType() == typeof(Stack<Tuple<TFirst, TSecond>>))
+            {
+                foreach (var item in stack)
+                {
+                    if (Matches(item, item1, item2))
+                        return true;
+                }
+
+                return false;
+            }
+
+            foreach (var item in source)
+            {
+                if (Matches(item, item1, item2))
+                    return true;
+            }
+
+            return false;
+
+        }
 
         static bool Matches(Tuple<TFirst, TSecond>? item, TFirst first, TSecond second) =>
             item is not null && EqualityComparer<TFirst>.Default.Equals(item.Item1, first) &&
